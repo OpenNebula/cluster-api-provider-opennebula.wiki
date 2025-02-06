@@ -1,0 +1,3 @@
+# Overview
+
+This repository implements the Kubernetes Cluster API [CAPI](https://github.com/kubernetes-sigs/cluster-api) for OpenNebula. CAPI provides a standardized API and set of tools designed to simplify the provisioning and management of Kubernetes clusters. It is extendable to support various infrastructure providers. CAPONE integrates with an existing OpenNebula installation, enabling the provisioning of dedicated virtual machines (VMs) for building a Kubernetes workload cluster, including both the nodes and control plane.
