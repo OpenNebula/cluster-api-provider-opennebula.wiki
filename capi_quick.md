@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-In this section, we will focus on the rapid deployment of CAPONE, assuming that a management cluster has already been deployed and is accessible.
+In this section, we will focus on the rapid deployment of CAPONE, assuming that a management cluster has already been deployed and is accessible, the VNF and K8s node appliances have been downloaded, and the networking setup is correctly defined.
 
 For a detailed, step-by-step guide on how to deploy CAPONE from scratch, please refer to the [Installation and Requirements](https://github.com/OpenNebula/cluster-api-provider-opennebula/wiki/capi_install) section.
 
