@@ -1,11 +1,11 @@
 # Usage Guide
-This guide provides an example of deploying applications within a workload cluster. Specifically, it demonstrates how to set up an Nginx application with multiple instances, exposing it through a LoadBalancer Service
+This guide provides an example of deploying applications within a workload cluster. Specifically, it demonstrates how to set up a Nginx application with multiple instances, exposing it through a LoadBalancer Service
 
-## Deploying an Nginx Application with a LoadBalancer Service
+## Deploying a Nginx Application with a LoadBalancer Service
 
 ### Step 1: Create a Deployment
 
-The following YAML defines a Deployment for an Nginx application with two replicas:
+The following YAML defines a Deployment for a Nginx application with two replicas:
 
 ```yaml
 kind: Deployment
