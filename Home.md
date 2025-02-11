@@ -4,7 +4,7 @@
 
 * [CAPONE Overview](capi_intro)
 * [Installation and Requirements](capi_install)
-* [Quick Start Guide](capi_quick)
+* [Quick Deployment Overview](capi_quick)
 * [Usage Guide](capi_use)
 * [Troubleshooting and Logs](capi_log)
 * Developer Information
