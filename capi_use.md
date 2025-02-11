@@ -8,6 +8,7 @@ This guide provides an example of deploying applications within a workload clust
 The following YAML defines a Deployment for a Nginx application with two replicas:
 
 ```yaml
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: nginx-deployment
