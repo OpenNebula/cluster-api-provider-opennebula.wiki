@@ -4,6 +4,7 @@ This section outlines the key requirements for deploying CAPONE. Please ensure t
 
 - OpenNebula version: >= 6.10
 - [OneGate](https://docs.opennebula.io/6.10/management_and_operations/multivm_service_management/onegate_usage.html) enabled
+- Docker installed and enabled
 - Recommended Memory per VM:
     * VNF: 512 MB
     * K8s nodes: 3 GB
@@ -31,21 +32,24 @@ onemarketapp export "CAPONE K8s node" capone131 -d 1
 ### Networking
 Deployment requires two virtual networks that will be referred as: ``public`` and ``private``.
 
-* ``public`` This network should provide Internet access to the VMs and to the services deployed in the k8s cluster. This network needs two address ranges (AR). The first one will include the set of public IPs  ...... For examples TODO
- 
+* ``public`` This network should provide Internet access to the VMs and to the services deployed in the k8s cluster. This network requires two address ranges (AR) to be configured. 
+  - IPv4: This range will include the set of public IPs, such as the `CONTROL_PLANE_HOST` address. 
+  - ETHER: Additionally, since VR instances do not currently support NIC alias attachments (i.e., multiple floating IPs), an ETHER-type AR must be added. Ensure that a single **MAC ETHER AR** is configured at index 1 within your public VNET.  
+
+* ``private`` This network should provide complete isolation from the public internet and is used for internal communication between the nodes of the k8s cluster.
 
 Consider the following network settings:
 
-* Public VNET/subnet: 10.2.11.0/24
-  - IPv4 range 10.2.11.200-10.2.11.249
+* ``public`` VNET/subnet: 10.2.11.0/24
+  - IPv4 range: 10.2.11.200-10.2.11.249
+  - ETHER range: 02:00:3c:f0:4d:f9-02:00:3c:f0:4e:08
   - Provides Internet access via NAT.
-* Private VNET/subnet: 172.20.0.0/24
-  - IPv4 range 172.20.0.100-172.20.0.199
+* ``private`` VNET/subnet: 172.20.0.0/24
+  - IPv4 range: 172.20.0.100-172.20.0.199
   - No connection to the public Internet
 
-Since VR instances do not currently support NIC alias attachments (i.e., multiple floating IPs), an additional ETHER-type Address Range (AR) must be added. Ensure that a single **MAC ETHER AR** is configured at index 1 within your public VNET.
 
-Below is an example configuration:
+Below is an example configuration of the address ranges for the public network:
 
 ```
 "AR": [
@@ -86,7 +90,7 @@ ONE_AUTH=oneadmin:<password>
 MACHINE_TEMPLATE_NAME=capone131
 ROUTER_TEMPLATE_NAME=capone131-vr
 
-PUBLIC_NETWORK_NAME=service
+PUBLIC_NETWORK_NAME=public
 PRIVATE_NETWORK_NAME=private
 
 CONTROL_PLANE_HOST=<PUBLIC_NETWORK IP>
@@ -135,6 +139,7 @@ Once the workload cluster is set up, you can access it after obtaining the kubec
 $ install -d ~/.kube/
 $ scp -J root@${CONTROL_PLANE_HOST} root@${CONTROL_PLANE_PRIVATE_IP}:/etc/kubernetes/admin.conf ~/.kube/config
 ```
+To check the status of nodes and pods, run:
 
 ```shell
 $ kubectl get nodes,pods -A
