@@ -28,6 +28,7 @@ Create a file named `.env` in your working directory with the following informat
 
 > [!IMPORTANT]  
 > Replace the placeholder values (`<>`) with your specific installation details.
+
 ```dosini
 CCM_IMG=ghcr.io/opennebula/cloud-provider-opennebula:latest
 
@@ -75,32 +76,28 @@ make ctlptl-apply
 ### Step 2:  Initialize the management cluster
 Next, run the following to initialize the management cluster:
 
-    ```shell
-    make clusterctl-init-full
-    ```
+```shell
+make clusterctl-init-full
+```
 
 ### Step 3: Generate workload cluster
 To generate the workload cluster, simply run:
 
-    ```shell
-    make one-apply
-    ```
+```shell
+make one-apply
+```
 
 ### Step 4: Set up Flannel:
 
 Finally, configure Flannel in the workload cluster:
 
-    ```shell
-    make one-flannel
-    ```
+```shell
+make one-flannel
+```
 
 ## Check the Workload Cluster
 
-#### Obtain CONTROL_PLANE_HOST IPs
-
-Since the CONTROL_PLANE_HOST IP was not specified in the .env file, it is necessary to retrieve the public and private IPs for cluster access.
-
-First, list the VMs:
+First, let’s verify the VMs created for the cluster. You should see two worker nodes (`one-md-0-rlbnk-*`), one control plane (``one-8l7c6``) and one virtual router (``vr-one-cp-0``)
 
 ```shell
 $ onevm list
@@ -111,11 +108,16 @@ ID USER      GROUP     NAME                    STAT  CPU     MEM HOST        IP 
 1  oneadmin  oneadmin  vr-one-cp-0             runn    1    512M localhost   10.2.11.101   0d 00h04
 ```
 
-Then, obtain the public IP by executing the following command (replace 1 with the appropriate VM ID):
+> [!TIP]  
+> You can use the Sunstone graphical user interface to list and query these VMs.
+
+You can now gather the public IP of the virtual router (``CONTROL_PLANE_HOST``) by inspecting the details of the ``vr-one-cp-0`` VM, and the private IP of the control plane by looking at the details of the ``one-8l7c6`` VM. In our example, these IPs are:
+
+* Virtual Router (public IP): ``172.20.0.200``
+* Control Plane (private IP): ``10.2.11.102``
+
+To retrieve the public IP of the virtual router, run the following command (replace 1 with the appropriate VM ID):
 
 ```shell
-$ onevm show 1 -j | jq -r --arg public_network "$PUBLIC_NETWORK_NAME" '.VM.TEMPLATE.NIC[] | select(.NETWORK == $public_network) | .VROUTER_IP'
-172.20.0.200
+$ onevm show 1
 ```
-
-Finally, the private IP can be retrieved from the onevm list output. For instance, in this case, it is `10.2.11.102`, associated to `one-8l7c6`.
