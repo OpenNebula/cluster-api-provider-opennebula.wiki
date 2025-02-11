@@ -4,7 +4,10 @@
 
 * [CAPONE Overview](capi_intro)
 * [Installation and Requirements](capi_install)
-* [Quick Deployment Overview](capi_quick)
+* [Cluster Management](capi_clmng)
+  * [Overview](clmng_intro)
+  * [Quick Start](capi_quick)
+  * [Cluster Operations](clmng_ops)
 * [Usage Guide](capi_use)
 * [Troubleshooting and Logs](capi_log)
 * Developer Information
