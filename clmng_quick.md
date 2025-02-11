@@ -64,23 +64,32 @@ Below is a complete description of all the variables:
 | `WORKER_MACHINE_COUNT`        | Number of worker nodes in the cluster.                                |
 
 
-### Step 1: Create local management cluster
-Execute the following in the root folder where you checked out this repository:
-    ```shell
-    make ctlptl-apply
-    ```
+### Step 1: Create the Local Management Cluster  
+
+In the root directory of this repository, execute the following command:
+
+```shell
+make ctlptl-apply
+```
+
 ### Step 2:  Initialize the management cluster
-Now execute:
+Next, run the following to initialize the management cluster:
+
     ```shell
     make clusterctl-init-full
     ```
+
 ### Step 3: Generate workload cluster
-Simply,
+To generate the workload cluster, simply run:
+
     ```shell
     make one-apply
     ```
 
 ### Step 4: Set up Flannel:
+
+Finally, configure Flannel in the workload cluster:
+
     ```shell
     make one-flannel
     ```
