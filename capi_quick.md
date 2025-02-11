@@ -1,4 +1,4 @@
-# Quick Start Guide
+# CAPONE Quick Deployment Overview
 
 In this section, we will focus on the rapid deployment of CAPONE, assuming that a management cluster has already been deployed and is accessible, the VNF and K8s node appliances have been downloaded, and the networking setup is correctly defined.
 
