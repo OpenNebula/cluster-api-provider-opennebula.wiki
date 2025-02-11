@@ -121,3 +121,35 @@ To retrieve the public IP of the virtual router, run the following command (repl
 ```shell
 $ onevm show 1
 ```
+
+As a final step, let's check the status of the workload cluster from a Kubernetes perspective. First, you need to grab the ``kubeconfig`` file. Using the IPs obtained earlier, replace the IP address with the ones from your setup:
+
+```shell
+$ install -d ~/.kube/
+$ scp -J root@172.20.0.200 root@10.2.11.102:/etc/kubernetes/admin.conf ~/.kube/config
+```
+
+Once the ``kubeconfig`` file is in place, you can now check the status of the cluster by inspecting the pods and nodes:
+
+```shell
+$ kubectl get nodes,pods -A
+NAME                        STATUS   ROLES           AGE     VERSION
+node/one-md-0-2mhsn-tbt7w   Ready    <none>          7m7s    v1.31.4
+node/one-md-0-2mhsn-zz8mw   Ready    <none>          7m22s   v1.31.4
+node/one-s8qck              Ready    control-plane   7m54s   v1.31.4
+
+NAMESPACE      NAME                                    READY   STATUS    RESTARTS       AGE
+kube-flannel   pod/kube-flannel-ds-fzx7q               1/1     Running   0              119s
+kube-flannel   pod/kube-flannel-ds-h7vbq               1/1     Running   0              119s
+kube-flannel   pod/kube-flannel-ds-jxb2t               1/1     Running   0              119s
+kube-system    pod/cloud-controller-manager-lbkbm      1/1     Running   1 (7m9s ago)   7m47s
+kube-system    pod/coredns-7c65d6cfc9-85k6x            1/1     Running   0              7m46s
+kube-system    pod/coredns-7c65d6cfc9-nndtz            1/1     Running   0              7m46s
+kube-system    pod/etcd-one-s8qck                      1/1     Running   0              7m53s
+kube-system    pod/kube-apiserver-one-s8qck            1/1     Running   0              7m53s
+kube-system    pod/kube-controller-manager-one-s8qck   1/1     Running   0              7m53s
+kube-system    pod/kube-proxy-9xg5q                    1/1     Running   0              7m22s
+kube-system    pod/kube-proxy-kzwxf                    1/1     Running   0              7m47s
+kube-system    pod/kube-proxy-p4bwx                    1/1     Running   0              7m7s
+kube-system    pod/kube-scheduler-one-s8qck            1/1     Running   0              7m53s
+
