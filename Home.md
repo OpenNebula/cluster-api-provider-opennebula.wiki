@@ -4,11 +4,13 @@
 
 * [CAPONE Overview](capi_intro)
 * [Installation and Requirements](capi_install)
-* [Cluster Management](capi_clmng)
+* Cluster Management
   * [Overview](clmng_intro)
   * [Quick Start](capi_quick)
   * [Cluster Operations](clmng_ops)
-* [Usage Guide](capi_use)
+* LoadBalancer Services
+  * [Overview](lb_intro)
+  * [Example](capi_use)
 * [Troubleshooting and Logs](capi_log)
 * Developer Information
   * [Development environment](dev_env)
