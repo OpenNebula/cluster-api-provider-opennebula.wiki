@@ -1,4 +1,21 @@
-# CAPONE Quick Deployment Overview
+# Kubernetes Cluster Management with CAPONE
+
+## Overview
+
+## Initialize the Management Cluster
+
+## Creating a Workload Cluster
+
+## Adding Nodes to the Workload Cluster
+
+## Deleting the Workload Cluster
+
+
+
+
+
+
+
 
 In this section, we will focus on the rapid deployment of CAPONE, assuming that a management cluster has already been deployed and is accessible, the VNF and K8s node appliances have been downloaded, and the networking setup is correctly defined.
 
