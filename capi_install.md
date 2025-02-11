@@ -32,7 +32,7 @@ onemarketapp export "CAPONE K8s node" capone131 -d 1
 ### Networking
 Deployment requires two virtual networks that will be referred as: ``public`` and ``private``.
 
-* ``public`` This network should provide Internet access to the VMs and to the services deployed in the k8s cluster. This network requires two address ranges (AR) to be configured. 
+* ``public`` This network should provide Internet access to the VMs and to the services deployed in the k8s cluster. This network requires two address ranges (AR) to be configured.
   - IPv4: This range will include the set of public IPs, such as the `CONTROL_PLANE_HOST` address. 
   - ETHER: Additionally, since VR instances do not currently support NIC alias attachments (i.e., multiple floating IPs), an ETHER-type AR must be added. Ensure that a single **MAC ETHER AR** is configured at index 1 within your public VNET.  
 
@@ -40,12 +40,12 @@ Deployment requires two virtual networks that will be referred as: ``public`` an
 
 Consider the following network settings:
 
-* ``public`` VNET/subnet: 10.2.11.0/24
-  - IPv4 range: 10.2.11.200-10.2.11.249
+* ``public`` VNET/subnet: 172.20.0.0/24
+  - IPv4 range: 172.20.0.200-172.20.0.249
   - ETHER range: 02:00:3c:f0:4d:f9-02:00:3c:f0:4e:08
   - Provides Internet access via NAT.
-* ``private`` VNET/subnet: 172.20.0.0/24
-  - IPv4 range: 172.20.0.100-172.20.0.199
+* ``private`` VNET/subnet: 10.2.11.0/24
+  - IPv4 range: 10.2.11.100-10.2.11.199
   - No connection to the public Internet
 
 
@@ -55,12 +55,12 @@ Below is an example configuration of the address ranges for the public network:
 "AR": [
   {
     "AR_ID": "0",
-    "IP": "10.2.11.200",
-    "MAC": "02:00:0a:02:0b:c8",
-    "SIZE": "48",
+    "IP": "172.20.0.200",
+    "MAC": "02:00:ac:14:00:c8",
+    "SIZE": "49",
     "TYPE": "IP4",
-    "MAC_END": "02:00:0a:02:0b:f7",
-    "IP_END": "10.2.11.247",
+    "MAC_END": "02:00:ac:14:00:f8",
+    "IP_END": "172.20.0.248",
     "USED_LEASES": "0",
     "LEASES": {}
   },
@@ -93,7 +93,8 @@ ROUTER_TEMPLATE_NAME=capone131-vr
 PUBLIC_NETWORK_NAME=public
 PRIVATE_NETWORK_NAME=private
 
-CONTROL_PLANE_HOST=<PUBLIC_NETWORK IP>
+# If empty, OpenNebula assigns the IP (from the public network)
+CONTROL_PLANE_HOST=
 CONTROL_PLANE_MACHINE_COUNT=1
 WORKER_MACHINE_COUNT=2
 ```
@@ -134,10 +135,75 @@ Note that the local management cluster is provisioned using Kind, with Docker se
     make one-flannel
     ```
 
+
+#### Obtain CONTROL_PLANE_HOST IPs
+
+Since the CONTROL_PLANE_HOST IP was not specified in the .env file, it is necessary to retrieve the public and private IPs for cluster access.
+
+First, list the VMs:
+
+```shell
+$ onevm list
+ID USER      GROUP     NAME                    STAT  CPU     MEM HOST        IP            TIME
+4  oneadmin  oneadmin  one-md-0-rlbnk-74ngl    runn    1      3G localhost   10.2.11.104   0d 00h02
+3  oneadmin  oneadmin  one-md-0-rlbnk-rtx2k    runn    1      3G localhost   10.2.11.103   0d 00h02
+2  oneadmin  oneadmin  one-8l7c6               runn    1      3G localhost   10.2.11.102   0d 00h04
+1  oneadmin  oneadmin  vr-one-cp-0             runn    1    512M localhost   10.2.11.101   0d 00h04
+```
+
+Then, obtain the public IP by executing the following command (replace 1 with the appropriate VM ID):
+
+```shell
+$ onevm show 1 -j | jq -r --arg public_network "$PUBLIC_NETWORK_NAME" '.VM.TEMPLATE.NIC[] | select(.NETWORK == $public_network) | .VROUTER_IP'
+172.20.0.200
+```
+
+Finally, the private IP can be retrieved from the onevm list output. For instance, in this case, it is `10.2.11.102`, associated to `one-8l7c6`.
+
+### Deployment Diagram
+
+The following diagram provides a simple overview of the deployed VMs across the public and private networks.
+
+```
+Public Network
+─────────────────────────────┬────────────────────────────────────
+                             │ PUBLIC_IP (172.20.0.200) (ep0.eth0.vr)
+                     ┌ ─ ─ ─ ┼ ─ ─ ─ ┐
+                     │  CAPONE vnf   │
+                     │       │       │
+                     │  ┌──eth0──┐   │
+                     │  │        │   │
+                     │  │  VM-1  │   │
+                     │  │        │   │
+                     │  └──eth1──┘   │
+                     │       │       │
+                     │  10.2.11.101  │
+                     │ (ep0.eth1.vr) │
+                     │       │       │
+                     └ ─ ─ ─ ┼ ─ ─ ─ ┘
+                             │
+─────────┬───────────────────┼───────────────────┬────────────────
+Private Network              │                   │
+         │                   │                   │
+ ┌ ─ ─ ─ ┼ ─ ─ ─ ─┐  ┌ ─ ─ ─ ┼ ─ ─ ─ ─┐  ┌ ─ ─ ─ ┼ ─ ─ ─ ─┐
+ │    CAPONE cp   │  │  CAPONE worker │  │ CAPONE worker  │
+ │       │        │  │       │        │  │       │        │
+ │  10.2.11.102   │  │  10.2.11.103   │  │  10.2.11.104   │
+ │       │        │  │       │        │  │       │        │
+ │   ┌──eth0──┐   │  │   ┌──eth0──┐   │  │   ┌──eth0──┐   │
+ │   │        │   │  │   │        │   │  │   │        │   │
+ │   │  VM-2  │   │  │   │  VM-3  │   │  │   │  VM-4  │   │
+ │   │        │   │  │   │        │   │  │   │        │   │
+ │   └────────┘   │  │   └────────┘   │  │   └────────┘   │
+ └ ─ ─ ─ ─ ─ ─ ─ ─┘  └ ─ ─ ─ ─ ─ ─ ─ ─┘  └ ─ ─ ─ ─ ─ ─ ─ ─┘
+```
+
+### Accessing the cluster
+
 Once the workload cluster is set up, you can access it after obtaining the kubeconfig file:
 ```shell
 $ install -d ~/.kube/
-$ scp -J root@${CONTROL_PLANE_HOST} root@${CONTROL_PLANE_PRIVATE_IP}:/etc/kubernetes/admin.conf ~/.kube/config
+$ scp -J root@172.20.0.200 root@10.2.11.102:/etc/kubernetes/admin.conf ~/.kube/config
 ```
 To check the status of nodes and pods, run:
 
