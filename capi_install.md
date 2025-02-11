@@ -26,7 +26,10 @@ onemarketapp export "CAPONE K8s node" capone131 -d 1
 ```
 
 ### Networking
-Deployment requires two networks: a public VNET and a private VNET.
+Deployment requires two virtual networks that will be referred as: ``public`` and ``private``.
+
+* ``public`` This network should provide Internet access to the VMs and to the services deployed in the k8s cluster. This network needs two address ranges (AR). The first one will include the set of public IPs  ...... For examples TODO
+ 
 
 Consider the following network settings:
 
