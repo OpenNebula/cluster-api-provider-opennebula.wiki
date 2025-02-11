@@ -6,7 +6,7 @@
 * [Installation and Requirements](capi_install)
 * Cluster Management
   * [Overview](clmng_intro)
-  * [Quick Start](capi_quick)
+  * [Quick Start](clmng_quick)
   * [Cluster Operations](clmng_ops)
 * LoadBalancer Services
   * [Overview](lb_intro)
