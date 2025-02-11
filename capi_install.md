@@ -1,16 +1,19 @@
 # Requirements
 
-This section outlines the requirements for deploying CAPONE. Please ensure the following prerequisites are met:
+This section outlines the key requirements for deploying CAPONE. Please ensure the following prerequisites are met:
 
-* OpenNebula version: >= 6.10
-* [OneGate](https://docs.opennebula.io/6.10/management_and_operations/multivm_service_management/onegate_usage.html)
-* Recommended Memory per VM: 512 MB (vnf), 3 GB (K8s nodes).
-* Minimal Cores (VCPU) per VM: 1 (vnf), 1 (K8s nodes).
-
+- OpenNebula version: >= 6.10
+- [OneGate](https://docs.opennebula.io/6.10/management_and_operations/multivm_service_management/onegate_usage.html) enabled
+- Recommended Memory per VM:
+    * VNF: 512 MB
+    * K8s nodes: 3 GB
+- Minimum Cores (VCPU) per VM:
+    * VNF: 1
+    * K8s nodes: 1
 
 # Installation
 
-The following section describes the installation process.
+This section provides a step-by-step guide to installing CAPONE.
 
 ### Appliances
 
@@ -40,7 +43,9 @@ Consider the following network settings:
   - IPv4 range 172.20.0.100-172.20.0.199
   - No connection to the public Internet
 
-Please make sure a single **MAC ETHER AR** is added to your "Public" VNET at index 1. Here's an example configuration:
+Since VR instances do not currently support NIC alias attachments (i.e., multiple floating IPs), an additional ETHER-type Address Range (AR) must be added. Ensure that a single **MAC ETHER AR** is configured at index 1 within your public VNET.
+
+Below is an example configuration:
 
 ```
 "AR": [
@@ -88,6 +93,21 @@ CONTROL_PLANE_HOST=<PUBLIC_NETWORK IP>
 CONTROL_PLANE_MACHINE_COUNT=1
 WORKER_MACHINE_COUNT=2
 ```
+This file contains the key environment variables required for deployment. Below is a description of each variable:
+
+| Variable Name                 | Description                                                           |
+|-------------------------------|-----------------------------------------------------------------------|
+| `CCM_IMG`                     | The container image for the OpenNebula Kubernetes Cloud Provider.     |
+| `CLUSTER_NAME`                | Name of the cluster to be deployed.                                   |
+| `ONE_XMLRPC`                  | OpenNebula XML-RPC endpoint URL.                                      |
+| `ONE_AUTH`                    | Authentication credentials for OpenNebula (`user:password`).          |
+| `MACHINE_TEMPLATE_NAME`       | Name of the OpenNebula template used for K8s nodes.                   |
+| `ROUTER_TEMPLATE_NAME`        | Name of the OpenNebula template used for VNF.                         |
+| `PUBLIC_NETWORK_NAME`         | Name of the public network where external connectivity is available.  |
+| `PRIVATE_NETWORK_NAME`        | Name of the private network for internal communication between nodes. |
+| `CONTROL_PLANE_HOST`          | IP address assigned to the control plane node in the public network.  |
+| `CONTROL_PLANE_MACHINE_COUNT` | Number of control plane nodes.                                        |
+| `WORKER_MACHINE_COUNT`        | Number of worker nodes in the cluster.                                |
 
 ### Deployment
 
