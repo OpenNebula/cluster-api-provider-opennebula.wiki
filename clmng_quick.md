@@ -1,0 +1,93 @@
+# Deploying Your First Workload Cluster  
+
+This section walks through the process of creating a simple workload cluster. The deployment consists of two main steps:  
+
+1. **Deploy the Management Cluster:**  
+We will use [ctlptl](https://github.com/tilt-dev/ctlptl) to quickly set up a Kubernetes cluster. In this cluster, we will install the OpenNebula Cluster API provider (CAPONE).  
+
+2. **Deploy the Workload Cluster and Install Flannel:**  
+Once the management cluster is running, we will create a workload cluster. To enable pod networking, we will install **Flannel** as the Container Network Interface (CNI). Flannel is a simple VXLAN overlay network that allows communication between pods across different nodes.
+
+### Environment Variables
+
+Prior to beginning the deployment, create an environment file (.env) containing the following information:
+
+```dosini
+CCM_IMG=ghcr.io/opennebula/cloud-provider-opennebula:latest
+
+CLUSTER_NAME=one
+ONE_XMLRPC=http://<OpenNebula cluster endpoint>:2633/RPC2
+ONE_AUTH=oneadmin:<password>
+
+MACHINE_TEMPLATE_NAME=capone131
+ROUTER_TEMPLATE_NAME=capone131-vr
+
+PUBLIC_NETWORK_NAME=public
+PRIVATE_NETWORK_NAME=private
+
+# If empty, OpenNebula assigns the IP (from the public network)
+CONTROL_PLANE_HOST=
+CONTROL_PLANE_MACHINE_COUNT=1
+WORKER_MACHINE_COUNT=2
+```
+This file contains the key environment variables required for deployment. Below is a description of each variable:
+
+| Variable Name                 | Description                                                           |
+|-------------------------------|-----------------------------------------------------------------------|
+| `CCM_IMG`                     | The container image for the OpenNebula Kubernetes Cloud Provider.     |
+| `CLUSTER_NAME`                | Name of the cluster to be deployed.                                   |
+| `ONE_XMLRPC`                  | OpenNebula XML-RPC endpoint URL.                                      |
+| `ONE_AUTH`                    | Authentication credentials for OpenNebula (`user:password`).          |
+| `MACHINE_TEMPLATE_NAME`       | Name of the OpenNebula template used for K8s nodes.                   |
+| `ROUTER_TEMPLATE_NAME`        | Name of the OpenNebula template used for VNF.                         |
+| `PUBLIC_NETWORK_NAME`         | Name of the public network where external connectivity is available.  |
+| `PRIVATE_NETWORK_NAME`        | Name of the private network for internal communication between nodes. |
+| `CONTROL_PLANE_HOST`          | IP address assigned to the control plane node in the public network.  |
+| `CONTROL_PLANE_MACHINE_COUNT` | Number of control plane nodes.                                        |
+| `WORKER_MACHINE_COUNT`        | Number of worker nodes in the cluster.                                |
+
+### Deployment
+
+Note that the local management cluster is provisioned using Kind, with Docker serving as the underlying infrastructure.
+
+1. Create local management cluster:
+    ```shell
+    make ctlptl-apply
+    ```
+2. Initialize the management cluster.:
+    ```shell
+    make clusterctl-init-full
+    ```
+3. Generate workload cluster:
+    ```shell
+    make one-apply
+    ```
+4. Set up Flannel in the workload cluster:
+    ```shell
+    make one-flannel
+    ```
+
+
+#### Obtain CONTROL_PLANE_HOST IPs
+
+Since the CONTROL_PLANE_HOST IP was not specified in the .env file, it is necessary to retrieve the public and private IPs for cluster access.
+
+First, list the VMs:
+
+```shell
+$ onevm list
+ID USER      GROUP     NAME                    STAT  CPU     MEM HOST        IP            TIME
+4  oneadmin  oneadmin  one-md-0-rlbnk-74ngl    runn    1      3G localhost   10.2.11.104   0d 00h02
+3  oneadmin  oneadmin  one-md-0-rlbnk-rtx2k    runn    1      3G localhost   10.2.11.103   0d 00h02
+2  oneadmin  oneadmin  one-8l7c6               runn    1      3G localhost   10.2.11.102   0d 00h04
+1  oneadmin  oneadmin  vr-one-cp-0             runn    1    512M localhost   10.2.11.101   0d 00h04
+```
+
+Then, obtain the public IP by executing the following command (replace 1 with the appropriate VM ID):
+
+```shell
+$ onevm show 1 -j | jq -r --arg public_network "$PUBLIC_NETWORK_NAME" '.VM.TEMPLATE.NIC[] | select(.NETWORK == $public_network) | .VROUTER_IP'
+172.20.0.200
+```
+
+Finally, the private IP can be retrieved from the onevm list output. For instance, in this case, it is `10.2.11.102`, associated to `one-8l7c6`.
