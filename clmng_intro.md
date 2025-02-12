@@ -43,12 +43,12 @@ Private Network              │                   │
 
 From an OpenNebula point of view you'll see something like this for the example above:
 ```
-ID USER     GROUP    NAME                           STAT  CPU     MEM HOST                          TIME
- 344 oneadmin oneadmin capone-md-0-ccxpl-wj2fl      runn    1      3G localhost                 0d 00h00
- 343 oneadmin oneadmin capone-md-0-ccxpl-64hpl      runn    1      3G localhost                 0d 00h51
- 342 oneadmin oneadmin capone-md-0-ccxpl-z54rl      runn    1      3G localhost                 0d 00h51
- 341 oneadmin oneadmin capone-4q6tn                 runn    1      3G localhost                 0d 00h53
- 340 oneadmin oneadmin vr-capone-cp-0               runn    1    512M localhost                 0d 00h53
+ID  USER     GROUP    NAME                         STAT  CPU     MEM HOST                         TIME
+344 oneadmin oneadmin capone-md-0-ccxpl-wj2fl      runn    1      3G localhost                 0d 00h00
+343 oneadmin oneadmin capone-md-0-ccxpl-64hpl      runn    1      3G localhost                 0d 00h51
+342 oneadmin oneadmin capone-md-0-ccxpl-z54rl      runn    1      3G localhost                 0d 00h51
+341 oneadmin oneadmin capone-4q6tn                 runn    1      3G localhost                 0d 00h53
+340 oneadmin oneadmin vr-capone-cp-0               runn    1    512M localhost                 0d 00h53
 ```
 
 In this case, the component to VM mapping is as follows:
