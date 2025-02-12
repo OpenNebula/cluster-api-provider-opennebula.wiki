@@ -14,7 +14,9 @@ This section outlines the key requirements for deploying CAPONE. Please ensure t
 
 # Installation
 
-This section explains the necessary configurations required before starting the deployment process, particularly downloading the appliances and setting up the network environment.
+This section explains the necessary configurations required before starting the deployment process, you just need to prepare two things:
+- base appliances
+- a public and a private network.
 
 ### Appliances
 
