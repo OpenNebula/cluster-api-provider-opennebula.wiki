@@ -163,7 +163,7 @@ Follow the steps below to safely remove a workload cluster:
     │ └─Machine/one-qlbtz                               True                     36m
     │   └─MachineInfrastructure - ONEMachine/one-qlbtz
     └─Workers
-    └─MachineDeployment/one-md-0                      True                     24m
+    └─MachineDeployment/one-md-0                        True                     24m
         └─3 Machines...                                 True                     36m
     ```
 
