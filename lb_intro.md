@@ -51,7 +51,6 @@ ID USER     GROUP    NAME                   STAT  CPU     MEM HOST         TIME
 3  oneadmin oneadmin one-md-0-dh2ls-prd6k   runn    1      3G localhost    0d 00h40
 2  oneadmin oneadmin one-bmfkk              runn    1      3G localhost    0d 00h42
 1  oneadmin oneadmin vr-one-cp-0            runn    1    512M localhost    0d 00h42
-
 ```
 
 In this case, the component to VM mapping is as follows:
