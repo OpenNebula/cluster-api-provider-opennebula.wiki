@@ -2,7 +2,11 @@
 
 ## Overview
 
+- Goal of the guide
+- Management Cluster
+
 ## Initialize the Management Cluster
+
 
 ## Creating a Workload Cluster
 
