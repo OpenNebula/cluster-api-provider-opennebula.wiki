@@ -10,7 +10,7 @@
   * [Cluster Operations](clmng_ops)
 * LoadBalancer Services
   * [Overview](lb_intro)
-  * [Example](capi_use)
+  * [Example](lb_example)
 * [Troubleshooting and Logs](capi_log)
 * Developer Information
   * [Development environment](dev_env)
