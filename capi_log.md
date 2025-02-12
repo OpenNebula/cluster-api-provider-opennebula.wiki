@@ -1,8 +1,8 @@
 # Troubleshooting and Logs
 
-This page provides instructions on how to troubleshoot common issues encountered during the CAPONE deployment process, along with guidance on accessing relevant logs.
+This page provides instructions on how to troubleshoot common issues encountered during the CAPONE deployment process, along with guidance on accessing relevant logs to diagnose and resolve potential problems.
 
-## Viewing management cluster logs
+## Viewing Management Cluster Logs
 
 To monitor the deployment and configuration of the different VMs, or to investigate any erroneous behavior, follow these steps to access the logs.
 
@@ -35,3 +35,46 @@ To view the logs for a specific pod, such as the `capone-controller-manager` pod
 ```shell
 kubectl logs -n capone-system capone-controller-manager-6cbc7489bd-72gvl
 ```
+
+## Monitoring Workload Cluster Resources
+
+To verify the status of workload cluster components and diagnose potential issues, execute the following commands within the management cluster:
+
+### Checking KubeadmControlPlane
+
+To inspect the control plane of the workload cluster, run:
+
+```shell
+$ kubectl get kcp
+NAME   CLUSTER   INITIALIZED   API SERVER AVAILABLE   REPLICAS   READY   UPDATED   UNAVAILABLE   AGE    VERSION
+one    one       true          true                   1          1       1         0             119m   v1.31.4
+```
+
+### Inspecting Machines
+
+Retrieve a list of machines within the workload cluster:
+
+```shell
+$ kubectl get ma
+NAME                   CLUSTER   NODENAME               PROVIDERID   PHASE     AGE    VERSION
+one-bmfkk              one       one-bmfkk              one://1100   Running   119m   v1.31.4
+one-md-0-dh2ls-dfxqb   one       one-md-0-dh2ls-dfxqb   one://1102   Running   118m   v1.31.4
+one-md-0-dh2ls-prd6k   one       one-md-0-dh2ls-prd6k   one://1101   Running   118m   v1.31.4
+```
+
+### Verifying MachineSet Replicas
+
+Additionaly, to verify that the machine set is correctly managing the expected number of replicas, use:
+```shell
+$ kubectl get ms
+NAME             CLUSTER   REPLICAS   READY   AVAILABLE   AGE    VERSION
+one-md-0-dh2ls   one       2          2       2           118m   v1.31.4
+```
+
+For more detailed information about workload cluster resources, you can use the following commands:
+```shell
+kubectl describe kcp
+kubectl describe ms
+kubectl describe ma
+```
+These commands provide extended details on the control plane, machine sets, and machines, which can be helpful in troubleshooting complex issues.
