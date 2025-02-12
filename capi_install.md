@@ -34,11 +34,11 @@ Deployment requires two virtual networks that will be referred as: ``public`` an
 
 * ``public`` This network should provide Internet access to the VMs and to the services deployed in the k8s cluster. This network requires two address ranges (AR) to be configured.
   - IPv4: This range will include the set of public IPs, such as the `CONTROL_PLANE_HOST` address. 
-  - ETHER: Additionally, since VR instances do not currently support NIC alias attachments (i.e., multiple floating IPs), an ETHER-type AR must be added. Ensure that a single **MAC ETHER AR** is configured at index 1 within your public VNET.  
+  - ETHER: This is an ETHER-type address range used by LoadBalancer routers to use multiple floating IPs. Ensure that a single **MAC ETHER AR** is configured at index 1 within your public VNET.  
 
 * ``private`` This network should provide complete isolation from the public internet and is used for internal communication between the nodes of the k8s cluster.
 
-Consider the following network settings:
+As an example, consider the following network settings:
 
 * ``public`` VNET/subnet: 172.20.0.0/24
   - IPv4 range: 172.20.0.200-172.20.0.249
@@ -48,8 +48,7 @@ Consider the following network settings:
   - IPv4 range: 10.2.11.100-10.2.11.199
   - No connection to the public Internet
 
-
-Below is an example configuration of the address ranges for the public network:
+The corresponding AR configuration for the OpenNebula public virtual network is shown below:
 
 ```
 "AR": [
