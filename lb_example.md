@@ -1,4 +1,4 @@
-# LoadBalancer Example
+# LoadBalancer Service Example
 This guide provides an example of deploying applications within a workload cluster. Specifically, it demonstrates how to set up a Nginx application with multiple instances, exposing it through a LoadBalancer Service
 
 ## Deploying a Nginx Application with a LoadBalancer Service
