@@ -20,7 +20,7 @@ This section explains the necessary configurations required before starting the 
 
 ### Appliances
 
-CAPONE uses two appliances during its deployment process. Both are available at the [community marketplace](https://community-marketplace.opennebula.io/).
+CAPONE uses two appliances during its deployment process. Both are available at the [community marketplace](https://github.com/OpenNebula/marketplace-community/wiki/marketplace_start).
 
 * CAPONE K8s node: Image and template for K8s nodes
 * CAPONE VNF: Provide several Virtual Network Functions required by the project
