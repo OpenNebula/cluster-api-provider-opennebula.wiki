@@ -17,6 +17,5 @@
   * [Other Resources](dev_other)
 * References
   * [OpenNebula Configuration](ref_one)
-  * [Kubernets Workload Cluster Architecture](ref_k8s)
   * [Custom Resource Definitions](ref_cdr)
   
