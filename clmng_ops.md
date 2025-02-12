@@ -136,12 +136,12 @@ Lastly, list the virtual machines to confirm that the new node has been successf
 
 ```shell
 $ onevm list
-  ID USER     GROUP    NAME                    STAT  CPU     MEM HOST         TIME
-5 oneadmin oneadmin one-md-0-lcbxd-ghfcq    runn    1      3G localhost    0d 00h00
-4 oneadmin oneadmin one-md-0-lcbxd-c6kht    runn    1      3G localhost    0d 00h11
-3 oneadmin oneadmin one-md-0-lcbxd-p5m7q    runn    1      3G localhost    0d 00h11
-2 oneadmin oneadmin one-qlbtz               runn    1      3G localhost    0d 00h13
-1 oneadmin oneadmin vr-one-cp-0             runn    1    512M localhost    0d 00h13
+ID USER     GROUP    NAME                    STAT  CPU     MEM HOST         TIME
+5  oneadmin oneadmin one-md-0-lcbxd-ghfcq    runn    1      3G localhost    0d 00h00
+4  oneadmin oneadmin one-md-0-lcbxd-c6kht    runn    1      3G localhost    0d 00h11
+3  oneadmin oneadmin one-md-0-lcbxd-p5m7q    runn    1      3G localhost    0d 00h11
+2  oneadmin oneadmin one-qlbtz               runn    1      3G localhost    0d 00h13
+1  oneadmin oneadmin vr-one-cp-0             runn    1    512M localhost    0d 00h13
 ```
 
 **Note**: The most recent node, ``one-md-0-lcbxd-ghfcq``, has just been created, while the other nodes, such as ``one-md-0-lcbxd-c6kht`` and ``one-md-0-lcbxd-p5m7q``, were provisioned earlier. This confirms the successful addition of the new node.
