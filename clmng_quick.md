@@ -301,11 +301,7 @@ After a VM deletion, bridges may be removed. To preserve them:
 
 ## Step 4: Deploying Your First Workload Cluster
 
-The CAPONE deployment process is divided into two main parts: setting up a local management cluster and creating the workload cluster.
-
 ### 4.1 Prepare the Environment File
-
-Create a file named `.env` in your working directory and replace the placeholder values with your installation details:
 
 ```bash
 # .env file
@@ -337,8 +333,6 @@ env | grep -E 'CCM_IMG|CLUSTER_NAME|ONE_XMLRPC|ONE_AUTH|MACHINE_TEMPLATE_NAME|RO
 
 ### 4.2 Create the Management Cluster with KinD
 
-In this step, you will deploy a KinD Kubernetes cluster with a single control plane node. This local management cluster will be used to initialize and manage your CAPONE workload cluster.
-
 1. **Create a KinD Configuration File:**
     
     Create a file called `kind-config.yaml` with the following content:
@@ -349,8 +343,6 @@ In this step, you will deploy a KinD Kubernetes cluster with a single control pl
     nodes:
       - role: control-plane
     ```
-    
-    This configuration ensures that KinD creates a cluster with just one control plane node.
     
 2. **Deploy the KinD Cluster:**
     
@@ -384,8 +376,6 @@ clusterctl init --config=clusterctl-config.yaml --infrastructure=opennebula:v0.1
 ```
 
 ### 4.4 Generate and Deploy the Workload Cluster
-
-Generate the workload cluster manifest and apply it with `kubectl`:
 
 ```bash
 clusterctl generate cluster ${CLUSTER_NAME} --infrastructure=opennebula --config=clusterctl-config.yaml | kubectl apply -f -
