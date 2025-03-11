@@ -348,11 +348,6 @@ env | grep -E 'CCM_IMG|CLUSTER_NAME|ONE_XMLRPC|ONE_AUTH|MACHINE_TEMPLATE_NAME|RO
     
     ```bash
     kind create cluster --name one --config kind-config.yaml
-    ```
-    
-    Verify the cluster is running:
-    
-    ```bash
     kubectl cluster-info --context kind-one
     ```
     
@@ -369,21 +364,16 @@ env | grep -E 'CCM_IMG|CLUSTER_NAME|ONE_XMLRPC|ONE_AUTH|MACHINE_TEMPLATE_NAME|RO
     ```
     
 
-Initialize the management cluster using `clusterctl` with your configuration file:
+- Initialize the management cluster using `clusterctl` with your configuration file:
 
-```bash
-clusterctl init --config=clusterctl-config.yaml --infrastructure=opennebula:v0.1.0
-```
+    ```bash
+    clusterctl init --config=clusterctl-config.yaml --infrastructure=opennebula:v0.1.0
+    ```
 
 ### 4.4 Generate and Deploy the Workload Cluster
 
 ```bash
 clusterctl generate cluster ${CLUSTER_NAME} --infrastructure=opennebula --config=clusterctl-config.yaml | kubectl apply -f -
-```
-
-Retrieve the kubeconfig for your new workload cluster:
-
-```bash
 clusterctl get kubeconfig ${CLUSTER_NAME} > kubeconfig-${CLUSTER_NAME}.yaml
 ```
 
