@@ -37,7 +37,8 @@ Additionally, ensure that your VM resource allocations meet these recommendation
 
 ## Step 2: Installing and Upgrading Dependencies
 
-### 2.1 Install Docker
+<details>
+<summary><strong>2.1 Install Docker</strong></summary>
 
 Follow these steps to install Docker on an Ubuntu-based system:
 
@@ -61,8 +62,10 @@ sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plug
 # Verify installation
 docker --version
 ```
+</details>
 
-### 2.2 Install KinD, clusterctl and kubectl
+<details>
+<summary><strong>2.2 Install KinD, clusterctl and kubectl</strong></summary>
 
 **Install KinD:**
 
@@ -80,6 +83,7 @@ sudo mv ./kind /usr/local/bin/kind
 # Verify installation
 kind version
 ```
+
 
 **Install clusterctl:**
 
@@ -107,6 +111,8 @@ sudo snap install kubectl --classic
 # Verify the installation
 kubectl version --client
 ```
+</details>
+
 
 ---
 
@@ -116,33 +122,43 @@ CAPONE deployment requires two main pre-deployment configurations: setting up th
 
 ### 3.1 Configure Appliances
 
-1. **Add the OpenNebula Community Marketplace:**
-    - In OpenNebula, navigate to **Storage → Marketplaces**.
-    - Click the “+” button.
-    - Fill in:
-        - **Name:** e.g., `OpenNebula Community`
-        - **Description:** e.g., `OpenNebula Community MarketPlace`
-        - **Storage backend:** Select “OpenNebula Systems”
-    - Click **Next** and add the URL:`https://community-marketplace.opennebula.io/`
-    - Allow approximately 10 minutes for the marketplace to populate.
-2. **Export CAPONE Appliances:**
-    
-    CAPONE uses two appliances from the marketplace:
-    
-    - **CAPONE VNF:** For the virtual router.
-    - **CAPONE K8s Node:** For Kubernetes node VMs.
-    
-    Export them using these commands:
-    
-    ```bash
-    onemarketapp export "CAPONE VNF" capone131-vr -d 1
-    onemarketapp export "CAPONE K8s node" capone131 -d 1
-    ```
-    
+<details>
+  <summary><strong>1. Add the OpenNebula Community Marketplace</strong></summary>
+
+In OpenNebula, navigate to **Storage → Marketplaces**, then:
+
+1. Click the **“+”** button.
+2. Fill in:
+   - **Name:** e.g., `OpenNebula Community`
+   - **Description:** e.g., `OpenNebula Community MarketPlace`
+   - **Storage backend:** Select **“OpenNebula Systems”**
+3. Click **Next** and add the URL:  
+https://community-marketplace.opennebula.io/
+4. Allow approximately **10 minutes** for the marketplace to populate.
+
+</details>
+
+<details>
+<summary><strong>2. Export CAPONE Appliances</strong></summary>
+
+CAPONE uses **two appliances** from the marketplace:
+
+- **CAPONE VNF:** For the virtual router.
+- **CAPONE K8s Node:** For Kubernetes node VMs.
+
+To export them, run the following commands:
+
+```bash
+onemarketapp export "CAPONE VNF" capone131-vr -d 1
+onemarketapp export "CAPONE K8s node" capone131 -d 1
+```
+</details>
+
 
 ### 3.2 Configure Networking
 
-#### A. Create Two Private VNETs in OpenNebula
+<details>
+  <summary><strong>A. Create Two Private VNETs in OpenNebula</strong></summary>
 
 CAPONE uses **two private VNETs**:
 
@@ -158,8 +174,10 @@ CAPONE uses **two private VNETs**:
     - **IPv4 Range:** `10.2.11.100 - 10.2.11.199`
     - **Network Address / Mask:** `10.2.11.0` / `255.255.255.0`
     - **Purpose:** Facilitates internal communication between VMs.
+</details>
 
-#### B. Set Up Network Bridges on the KVM Host
+<details>
+  <summary><strong>B. Set Up Network Bridges on the KVM Host</strong></summary>
 
 Before deploying CAPONE, ensure the required bridges exist on your KVM host
 
@@ -215,9 +233,10 @@ There are 2 different ways to do this:
     ```bash
     sudo netplan apply
     ```
-    
+</details>
 
-#### C. Enable NAT and Port Forwarding
+<details>
+  <summary><strong>C. Enable NAT and Port Forwarding</strong></summary>
 
 To allow VMs on the public network to access the Internet:
 
@@ -240,10 +259,11 @@ To allow VMs on the public network to access the Internet:
     sudo apt install iptables-persistent -y
     sudo netfilter-persistent save
     sudo netfilter-persistent reload
-    ```
-    
+    ```    
+</details>
 
-#### D. Keep Bridges Permanent in OpenNebula
+<details>
+  <summary><strong>D. Keep Bridges Permanent in OpenNebula</strong></summary>
 
 After a VM deletion, bridges may be removed. To preserve them:
 
@@ -254,9 +274,10 @@ After a VM deletion, bridges may be removed. To preserve them:
     ```bash
     onehost sync -f
     ```
-    
+</details>
 
-#### E. Fix OneGate Assigned IP
+<details>
+  <summary><strong>E. Fix OneGate Assigned IP</strong></summary>
 
 1. **Edit Configuration Files:**
     - In `/etc/one/oned.conf`, set the OneGate Endpoint IP to the public Bridge IP: `172.20.0.1`.
@@ -273,7 +294,8 @@ After a VM deletion, bridges may be removed. To preserve them:
     ```bash
     ss -tlnp
     ```
-    
+   
+</details>
 
 ---
 
