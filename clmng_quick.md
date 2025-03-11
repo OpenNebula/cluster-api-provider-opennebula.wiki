@@ -35,8 +35,7 @@ Additionally, ensure that your VM resource allocations meet these recommendation
 
 ---
 
-## Step 2: Installing and Upgrading Dependencies# # 
----
+## Step 2: Installing and Upgrading Dependencies
 
 ### 2.1 Install Docker
 
@@ -143,7 +142,7 @@ CAPONE deployment requires two main pre-deployment configurations: setting up th
 
 ### 3.2 Configure Networking
 
-### A. Create Two Private VNETs in OpenNebula
+#### A. Create Two Private VNETs in OpenNebula
 
 CAPONE uses **two private VNETs**:
 
@@ -160,7 +159,7 @@ CAPONE uses **two private VNETs**:
     - **Network Address / Mask:** `10.2.11.0` / `255.255.255.0`
     - **Purpose:** Facilitates internal communication between VMs.
 
-### B. Set Up Network Bridges on the KVM Host
+#### B. Set Up Network Bridges on the KVM Host
 
 Before deploying CAPONE, ensure the required bridges exist on your KVM host
 
@@ -218,7 +217,7 @@ There are 2 different ways to do this:
     ```
     
 
-### C. Enable NAT and Port Forwarding
+#### C. Enable NAT and Port Forwarding
 
 To allow VMs on the public network to access the Internet:
 
@@ -244,7 +243,7 @@ To allow VMs on the public network to access the Internet:
     ```
     
 
-### D. Keep Bridges Permanent in OpenNebula
+#### D. Keep Bridges Permanent in OpenNebula
 
 After a VM deletion, bridges may be removed. To preserve them:
 
@@ -257,7 +256,7 @@ After a VM deletion, bridges may be removed. To preserve them:
     ```
     
 
-### E. Fix OneGate Assigned IP
+#### E. Fix OneGate Assigned IP
 
 1. **Edit Configuration Files:**
     - In `/etc/one/oned.conf`, set the OneGate Endpoint IP to the public Bridge IP: `172.20.0.1`.
@@ -367,20 +366,20 @@ clusterctl init --config=clusterctl-config.yaml --infrastructure=opennebula:v0.1
 Generate the workload cluster manifest and apply it with `kubectl`:
 
 ```bash
-clusterctl generate cluster one --infrastructure=opennebula --config=clusterctl-config.yaml | kubectl apply -f -
+clusterctl generate cluster ${CLUSTER_NAME} --infrastructure=opennebula --config=clusterctl-config.yaml | kubectl apply -f -
 ```
 
 Retrieve the kubeconfig for your new workload cluster:
 
 ```bash
-clusterctl get kubeconfig one > kubeconfig.yaml
+clusterctl get kubeconfig ${CLUSTER_NAME} > kubeconfig-${CLUSTER_NAME}.yaml
 ```
 
 ### 4.5 Deploy the Flannel CNI
 Flannel is required to enable pod-to-pod communication across nodes, as Kubernetes clusters lack a default networking solution.
 
 ```bash
-kubectl --kubeconfig=kubeconfig.yaml apply -f https://raw.githubusercontent.com/flannel-io/flannel/master/Documentation/kube-flannel.yml
+kubectl --kubeconfig=kubeconfig-${CLUSTER_NAME}.yaml apply -f https://raw.githubusercontent.com/flannel-io/flannel/master/Documentation/kube-flannel.yml
 ```
 
 ### 4.6 Verify the Workload Cluster
@@ -388,7 +387,7 @@ kubectl --kubeconfig=kubeconfig.yaml apply -f https://raw.githubusercontent.com/
 Check the status of your nodes:
 
 ```bash
-kubectl --kubeconfig=kubeconfig.yaml get nodes
+kubectl --kubeconfig=kubeconfig-${CLUSTER_NAME}.yaml get nodes
 ```
 
 You should see a list similar to:
@@ -399,12 +398,6 @@ one-g89nf              Ready    control-plane   5m      v1.31.4
 one-md-0-cmq95-djz7d   Ready    <none>          4m27s   v1.31.4
 one-md-0-cmq95-kjrrm   Ready    <none>          4m12s   v1.31.4
 ```
-
-In this setup:
-
-- **VM 1 (vr-one-cp-0):** Virtual router.
-- **VM 2 (one-):** Control plane.
-- **VMs 3 & 4:** Worker nodes.
 
 ### 4.7 Connect to the Master Node
 
@@ -438,58 +431,68 @@ An example mapping might look like:
 
 ---
 
-## Step 6: Scaling and Maintenance
+# **Step 6: Scaling and Maintenance**
 
-CAPONE allows straightforward management of your Kubernetes clusters, clearly distinguishing between the **Management Cluster** (local KinD clusters) and **Workload Clusters** (clusters deployed on OpenNebula).
+CAPONE provides an easy way to manage Kubernetes clusters by clearly distinguishing between:
 
----
+- **Management Clusters**: Local KinD clusters responsible for deploying and controlling workload clusters.
+- **Workload Clusters**: Kubernetes clusters deployed on OpenNebula infrastructure.
 
-### 6.1 Management Cluster Operations
+## **6.1 Management Cluster Operations**
 
-The Management Cluster (KinD) is responsible for deploying and controlling your Kubernetes Workload Clusters.
+The **Management Cluster (KinD)** controls the lifecycle of your Kubernetes workload clusters.
 
-### List Existing Management Clusters
+### **List Existing Management Clusters**
 
-List all existing KinD management clusters:
+To see all KinD management clusters:
 
 ```bash
 kind get clusters
 
 ```
 
-### Create a New Management Cluster
-
-To create an additional management cluster (e.g., named `mgmt-2`):
-
-1. **Define a KinD configuration file (`management-cluster.yaml`):**
-
-```yaml
-kind: Cluster
-apiVersion: kind.x-k8s.io/v1alpha4
-nodes:
-  - role: control-plane
-
-```
-
-1. **Deploy the new KinD cluster:**
+To get more details about a specific cluster (e.g., `one`):
 
 ```bash
-kind create cluster --name mgmt-2 --config management-cluster.yaml
-
+kubectl cluster-info --context kind-one
 ```
 
-### Switch kubectl Context
+This will provide information about the cluster nodes, including their status, roles, and IPs.
 
-Switch the active context to manage a different KinD management cluster (`mgmt-2`):
+### **Create a New Management Cluster**
+
+To add another management cluster (e.g., named `mgmt-2`):
+
+1. **Create a KinD configuration file** (`management-cluster.yaml`):
+    
+    ```yaml
+    kind: Cluster
+    apiVersion: kind.x-k8s.io/v1alpha4
+    nodes:
+      - role: control-plane
+    
+    ```
+    
+2. **Deploy the new KinD cluster**:
+    
+    ```bash
+    kind create cluster --name mgmt-2 --config management-cluster.yaml
+    
+    ```
+    
+
+### **Switch `kubectl` Context to Another Management Cluster**
+
+To manage a different KinD management cluster (e.g., `mgmt-2`):
 
 ```bash
 kubectl config use-context kind-mgmt-2
 
 ```
 
-### Delete a Management Cluster
+### **Delete a Management Cluster**
 
-Delete an existing KinD management cluster (`mgmt-2`):
+To remove an existing KinD management cluster (e.g., `mgmt-2`):
 
 ```bash
 kind delete cluster --name mgmt-2
@@ -498,102 +501,121 @@ kind delete cluster --name mgmt-2
 
 ---
 
-### 6.2 Workload Cluster Operations
+## **6.2 Workload Cluster Operations**
 
-Workload Clusters are Kubernetes clusters provisioned and running on OpenNebula infrastructure. Here’s how you manage these clusters:
+Workload Clusters are Kubernetes clusters deployed on **OpenNebula**. Here’s how to manage them:
 
-### List All Workload Clusters
+### **List All Workload Clusters**
 
-List all workload clusters managed by your current KinD Management Cluster:
+To list all workload clusters managed by your current KinD Management Cluster:
 
 ```bash
 kubectl get clusters --all-namespaces
 
 ```
 
-### Deploy a New Workload Cluster
+### **Deploy a New Workload Cluster**
 
-Deploy an additional workload cluster (e.g., named `new-workload`) with these steps:
+To create a new workload cluster (e.g., `new-workload`):
 
-- **Update your `.env` file** with the new cluster name:
+1. **Update the `.env` file** with the new cluster name:
+    
+    ```bash
+    CLUSTER_NAME=new-workload
+    # Update other variables if necessary
+    
+    ```
+    
+2. **Load environment variables**:
+    
+    ```bash
+    set -a
+    source .env
+    set +a
+    
+    ```
+    
+3. **Deploy the workload cluster**:
+    
+    ```bash
+    clusterctl generate cluster ${CLUSTER_NAME} --infrastructure=opennebula --config=clusterctl-config.yaml | kubectl apply -f -
+    
+    ```
+    
+4. **Retrieve the kubeconfig file**:
+    
+    ```bash
+    clusterctl get kubeconfig ${CLUSTER_NAME} > kubeconfig-${CLUSTER_NAME}.yaml
+    
+    ```
+    
+
+### **Deploy the Flannel CNI**
+
+Flannel is required for pod-to-pod communication. Deploy it with:
 
 ```bash
-CLUSTER_NAME=new-workload
-# Update other variables if necessary
+kubectl --kubeconfig=kubeconfig-${CLUSTER_NAME}.yaml apply -f https://raw.githubusercontent.com/flannel-io/flannel/master/Documentation/kube-flannel.yml
 
 ```
 
-- **Load environment variables:**
+### **Verify Cluster Node Status**
 
-```bash
-set -a
-source .env
-set +a
-```
-
-- **Deploy the new workload cluster:**
-
-```bash
-clusterctl generate cluster ${CLUSTER_NAME} --infrastructure=opennebula --config=clusterctl-config.yaml | kubectl apply -f -
-
-```
-
-- **Retrieve the kubeconfig file** for your new workload cluster:
-
-```bash
-clusterctl get kubeconfig ${CLUSTER_NAME} > kubeconfig-${CLUSTER_NAME}.yaml
-
-```
-
-- **Verify cluster node status:**
+Ensure all nodes are up and running:
 
 ```bash
 kubectl --kubeconfig=kubeconfig-${CLUSTER_NAME}.yaml get nodes
 
 ```
 
-### Scale Worker Nodes
+---
 
-To scale the worker nodes (e.g., increase to 3 replicas):
+## **6.3 Scaling Workload Clusters**
+
+### **Scale Worker Nodes**
+
+To scale up worker nodes (e.g., set to 3 replicas):
 
 ```bash
 kubectl scale machinedeployment ${CLUSTER_NAME}-md-0 --replicas=3
 
 ```
 
-Check the updated scaling results:
+**Check the updated scaling status:**
 
 ```bash
 kubectl get machines -n ${CLUSTER_NAME}
 
 ```
 
-### Scale Control Plane Nodes
+### **Scale Control Plane Nodes**
 
-To scale the number of control plane nodes (e.g., increase to 3 control plane replicas):
+To increase control plane nodes (e.g., set to 3 replicas):
 
 ```bash
 kubectl scale kubeadmcontrolplane ${CLUSTER_NAME} --replicas=3
 
 ```
 
-Check the updated scaling results:
+**Check the updated scaling status:**
 
 ```bash
 kubectl get machines -n ${CLUSTER_NAME}
 
 ```
 
-### Delete a Workload Cluster
+---
 
-Remove a workload cluster (`new-workload`) entirely:
+## **6.4 Delete a Workload Cluster**
+
+To completely remove a workload cluster (e.g., `new-workload`):
 
 ```bash
 kubectl delete cluster ${CLUSTER_NAME}
 
 ```
 
-Verify that the cluster has been successfully deleted:
+**Verify that the cluster is deleted:**
 
 ```bash
 kubectl get clusters --all-namespaces
@@ -627,7 +649,7 @@ For example, your VMs may be mapped as:
 
 Follow these steps to expose an Nginx deployment via a LoadBalancer service.
 
-### Step 1: Create an Nginx Deployment - Service
+#### Step 1: Create an Nginx Deployment - Service
 
 Create a file named `nginx.yaml`:
 
