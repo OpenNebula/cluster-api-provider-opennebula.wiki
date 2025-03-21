@@ -11,6 +11,7 @@
 * [Troubleshooting and Logs](capi_log)
 * Developer Information
   * [Development environment](dev_env)
+  * [Developing with tilt](dev_tilt)
   * [Other Resources](dev_other)
 * References
   * [OpenNebula Configuration](ref_one)
