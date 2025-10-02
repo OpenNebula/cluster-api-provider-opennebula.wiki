@@ -1,12 +1,12 @@
 
 ## Overview
 
-This section walks through the process of creating a simple workload cluster. The deployment consists of two main steps:  
+This section walks through the process of creating a simple workload cluster. The deployment consists of two main steps:
 
-1. **Deploy the Management Cluster:**  
-We will use [ctlptl](https://github.com/tilt-dev/ctlptl) to quickly set up a Kubernetes cluster. In this cluster, we will install the OpenNebula Cluster API provider (CAPONE).  
+1. **Deploy the Management Cluster:**
+We will use [ctlptl](https://github.com/tilt-dev/ctlptl) to quickly set up a Kubernetes cluster. In this cluster, we will install the OpenNebula Cluster API provider (CAPONE).
 
-2. **Deploy the Workload Cluster and Install Flannel:**  
+2. **Deploy the Workload Cluster and Install Flannel:**
 Once the management cluster is running, we will create a workload cluster. To enable pod networking, we will install **Flannel** as the Container Network Interface (CNI). Flannel is a simple VXLAN overlay network that allows communication between pods across different nodes.
 
 These steps are automated with several Makefile targets for your convenience.
@@ -14,18 +14,18 @@ These steps are automated with several Makefile targets for your convenience.
 > [!IMPORTANT]
 > To use the ctlptl project you need to configure Docker in your machine
 
-### Step 0: Cluster Definition File  
+### Step 0: Cluster Definition File
 
-Before proceeding, gather the following information:  
+Before proceeding, gather the following information:
 
-- **OpenNebula API endpoint:** If you are using the front-end to create the cluster, you can set this to `127.0.0.1`.  
-- **OpenNebula credentials:** A user account and password with access to the necessary resources, including CAPONE disk images, templates, and virtual networks. In the examples below, we use `oneadmin`.  
-- **Resource names:** The names of the OpenNebula resources, which should match those used during installation.  
-- **Cluster node count:** The number of control plane and worker nodes in your cluster.  
+- **OpenNebula API endpoint:** If you are using the front-end to create the cluster, you can set this to `127.0.0.1`.
+- **OpenNebula credentials:** A user account and password with access to the necessary resources, including CAPONE disk images, templates, and virtual networks. In the examples below, we use `oneadmin`.
+- **Resource names:** The names of the OpenNebula resources, which should match those used during installation.
+- **Cluster node count:** The number of control plane and worker nodes in your cluster.
 
-Create a file named `.env` in your working directory with the following information:  
+Create a file named `.env` in your working directory with the following information:
 
-> [!IMPORTANT]  
+> [!IMPORTANT]
 > Replace the placeholder values (`<>`) with your specific installation details.
 
 ```dosini
@@ -35,8 +35,9 @@ CLUSTER_NAME=one
 ONE_XMLRPC=http://<OpenNebula Endpoint>:2633/RPC2
 ONE_AUTH=oneadmin:<password>
 
-MACHINE_TEMPLATE_NAME=capone131
-ROUTER_TEMPLATE_NAME=capone131-vr
+MASTER_TEMPLATE_NAME=capone131-master
+WORKER_TEMPLATE_NAME=capone131-worker
+ROUTER_TEMPLATE_NAME=capone131-router
 
 PUBLIC_NETWORK_NAME=public
 PRIVATE_NETWORK_NAME=private
@@ -55,7 +56,8 @@ Below is a complete description of all the variables:
 | `CLUSTER_NAME`                | Name of the cluster to be deployed.                                   |
 | `ONE_XMLRPC`                  | OpenNebula XML-RPC endpoint URL.                                      |
 | `ONE_AUTH`                    | Authentication credentials for OpenNebula (`user:password`).          |
-| `MACHINE_TEMPLATE_NAME`       | Name of the OpenNebula template used for K8s nodes.                   |
+| `MASTER_TEMPLATE_NAME`        | Name of the OpenNebula template used for Control Plane nodes.         |
+| `WORKER_TEMPLATE_NAME`        | Name of the OpenNebula template used for Worker nodes.                |
 | `ROUTER_TEMPLATE_NAME`        | Name of the OpenNebula template used for VNF.                         |
 | `PUBLIC_NETWORK_NAME`         | Name of the public network where external connectivity is available.  |
 | `PRIVATE_NETWORK_NAME`        | Name of the private network for internal communication between nodes. |
@@ -64,7 +66,7 @@ Below is a complete description of all the variables:
 | `WORKER_MACHINE_COUNT`        | Number of worker nodes in the cluster.                                |
 
 
-### Step 1: Create the Local Management Cluster  
+### Step 1: Create the Local Management Cluster
 
 In the root directory of this repository, execute the following command:
 
@@ -107,7 +109,7 @@ ID USER      GROUP     NAME                    STAT  CPU     MEM HOST        IP 
 1  oneadmin  oneadmin  vr-one-cp-0             runn    1    512M localhost   10.2.11.101   0d 00h04
 ```
 
-> [!TIP]  
+> [!TIP]
 > You can use the Sunstone graphical user interface to list and query these VMs.
 
 You can now gather the public IP of the virtual router (``CONTROL_PLANE_HOST``) by inspecting the details of the ``vr-one-cp-0`` VM, and the private IP of the control plane by looking at the details of the ``one-8l7c6`` VM. In our example, these IPs are:

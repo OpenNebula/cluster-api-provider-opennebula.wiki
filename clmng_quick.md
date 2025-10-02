@@ -27,11 +27,12 @@ Before you begin, verify that your environment meets the following requirements:
 - **KinD:** Installed for setting up the local management cluster.
 - **clusterctl:** Installed for interacting with the Cluster API.
 - **kubectl:** Installed to manage Kubernetes clusters.
+- **Helm** Installed to deploy the CAPONE Chart
 
 Additionally, ensure that your VM resource allocations meet these recommendations (16GB RAM in the host - 8 vCPUs):
 
 - **VNF VM:** 512 MB memory, 1 VCPU.
-- **Kubernetes Nodes:** 3 GB memory, 1 VCPU each.
+- **Kubernetes Nodes:** 3 GB memory, 2 VCPU each.
 
 ---
 
@@ -118,44 +119,9 @@ kubectl version --client
 
 ## Step 3: CAPONE Installation and Configuration
 
-CAPONE deployment requires two main pre-deployment configurations: setting up the required appliances and configuring the networking.
+Before deploying CAPONE, a key pre-deployment configuration is required: setting up the network.
 
-### 3.1 Configure Appliances
-
-<details>
-  <summary><strong>1. Add the OpenNebula Community Marketplace</strong></summary>
-
-In OpenNebula, navigate to **Storage → Marketplaces**, then:
-
-1. Click the **“+”** button.
-2. Fill in:
-   - **Name:** e.g., `OpenNebula Community`
-   - **Description:** e.g., `OpenNebula Community MarketPlace`
-   - **Storage backend:** Select **“OpenNebula Systems”**
-3. Click **Next** and add the URL:  
-https://community-marketplace.opennebula.io/
-4. Allow approximately **10 minutes** for the marketplace to populate.
-
-</details>
-
-<details>
-<summary><strong>2. Export CAPONE Appliances</strong></summary>
-
-CAPONE uses **two appliances** from the marketplace:
-
-- **CAPONE VNF:** For the virtual router.
-- **CAPONE K8s Node:** For Kubernetes node VMs.
-
-To export them, run the following commands:
-
-```bash
-onemarketapp export "CAPONE VNF" capone131-vr -d 1
-onemarketapp export "CAPONE K8s node" capone131 -d 1
-```
-</details>
-
-
-### 3.2 Configure Networking
+### 3.1 Configure Networking
 
 <details>
   <summary><strong>A. Create Two Private VNETs in OpenNebula</strong></summary>
@@ -165,7 +131,7 @@ CAPONE uses **two private VNETs**:
 1. **“Public” VNET (NAT-ed):**
     - **Bridge:** `onebr-public`
     - **IPv4 Range:** `172.20.0.100 - 172.20.0.199`
-    - **Ethernet addresses range:** 16 
+    - **Ethernet addresses range:** 16
     - **Network Address / Mask:** `172.20.0.0` / `255.255.255.0`
     - **Gateway:** `172.20.0.1`
     - **Purpose:** Provides NAT-ed access to the internet.
@@ -184,32 +150,32 @@ Before deploying CAPONE, ensure the required bridges exist on your KVM host
 There are 2 different ways to do this:
 
 1. **Create and Configure Bridges:**
-    
+
     ```bash
     # Create the bridges
     sudo ip link add onebr-public type bridge
     sudo ip link add onebr-private type bridge
-    
+
     # Assign IP addresses to the bridges
     sudo ip addr add 172.20.0.1/24 dev onebr-public
     sudo ip addr add 10.2.11.1/24 dev onebr-private
-    
+
     # Bring the bridges up
     sudo ip link set onebr-public up
     sudo ip link set onebr-private up
     ```
-    
+
 2. **Persist Bridge Configuration with Netplan:**
-    
+
     Edit `/etc/netplan/50-cloud-init.yaml` to include:
-    
+
     ```yaml
     network:
       version: 2
       ethernets:
         ens2:
           dhcp4: true
-          
+
     # Add this part
       bridges:
         onebr-public:
@@ -227,9 +193,9 @@ There are 2 different ways to do this:
             forward-delay: 0
           dhcp4: no
     ```
-    
+
     Then apply the configuration:
-    
+
     ```bash
     sudo netplan apply
     ```
@@ -241,25 +207,25 @@ There are 2 different ways to do this:
 To allow VMs on the public network to access the Internet:
 
 1. **Enable IP Forwarding:**
-    
+
     ```bash
     echo "net.ipv4.ip_forward=1" | sudo tee -a /etc/sysctl.conf
     sudo sysctl -p
     ```
-    
+
 2. **Configure NAT with iptables:**
-    
+
     ```bash
     sudo iptables -t nat -A POSTROUTING -s 172.20.0.0/24 -o ens2 -j MASQUERADE
     ```
-    
+
 3. **Persist iptables Rules:**
-    
+
     ```bash
     sudo apt install iptables-persistent -y
     sudo netfilter-persistent save
     sudo netfilter-persistent reload
-    ```    
+    ```
 </details>
 
 <details>
@@ -270,7 +236,7 @@ After a VM deletion, bridges may be removed. To preserve them:
 1. Navigate to `/var/lib/one/remotes/etc/vnm` and open `OpenNebulaNetwork.conf`.
 2. Set `keep_empty_bridge` to `true`.
 3. As `oneadmin` user, run:
-    
+
     ```bash
     onehost sync -f
     ```
@@ -283,18 +249,18 @@ After a VM deletion, bridges may be removed. To preserve them:
     - In `/etc/one/oned.conf`, set the OneGate Endpoint IP to the public Bridge IP: `172.20.0.1`.
     - In `/etc/one/onegate-server.conf`, also set thehost IP to the public Brdige IP to `172.20.0.1`.
 2. **Restart Services:**
-    
+
     ```bash
     sudo systemctl restart opennebula
     sudo systemctl restart opennebula-gate
     ```
-    
+
 3. **Verify OneGate Binding (OneGate port is 5030):**
-    
+
     ```bash
     ss -tlnp
     ```
-   
+
 </details>
 
 ---
@@ -306,17 +272,16 @@ After a VM deletion, bridges may be removed. To preserve them:
 ```bash
 # .env file
 CCM_IMG=ghcr.io/opennebula/cloud-provider-opennebula:latest
+
 CLUSTER_NAME=one
-ONE_XMLRPC=http://212.47.235.99:2633/RPC2
-ONE_AUTH=oneadmin:oneadmin
-MACHINE_TEMPLATE_NAME=capone131
-ROUTER_TEMPLATE_NAME=capone131-vr
+ONE_XMLRPC=http://<OpenNebula Endpoint>:2633/RPC2
+ONE_AUTH=oneadmin:<password>
+
 PUBLIC_NETWORK_NAME=public
 PRIVATE_NETWORK_NAME=private
 
-# If left empty, OpenNebula will assign the IP automatically
+# If empty, OpenNebula assigns the IP (from the public network)
 CONTROL_PLANE_HOST=
-
 CONTROL_PLANE_MACHINE_COUNT=1
 WORKER_MACHINE_COUNT=2
 ```
@@ -334,46 +299,61 @@ env | grep -E 'CCM_IMG|CLUSTER_NAME|ONE_XMLRPC|ONE_AUTH|MACHINE_TEMPLATE_NAME|RO
 ### 4.2 Create the Management Cluster with KinD
 
 1. **Create a KinD Configuration File:**
-    
+
     Create a file called `kind-config.yaml` with the following content:
-    
+
     ```yaml
     kind: Cluster
     apiVersion: kind.x-k8s.io/v1alpha4
     nodes:
       - role: control-plane
     ```
-    
+
 2. **Deploy the KinD Cluster:**
-    
+
     ```bash
     kind create cluster --name one --config kind-config.yaml
     kubectl cluster-info --context kind-one
     ```
-    
+
 
 ### 4.3 Initialize the Management Cluster
 
 - Create the `clusterctl-config.yaml`:
-    
+
     ```yaml
     providers:
       - name: opennebula
         type: InfrastructureProvider
         url: "https://github.com/OpenNebula/cluster-api-provider-opennebula/releases/download/latest/infrastructure-components.yaml"
     ```
-    
+
 
 - Initialize the management cluster using `clusterctl` with your configuration file:
 
     ```bash
-    clusterctl init --config=clusterctl-config.yaml --infrastructure=opennebula:v0.1.0
+    clusterctl init --config=clusterctl-config.yaml --infrastructure=opennebula:v0.1.7
     ```
 
 ### 4.4 Generate and Deploy the Workload Cluster
 
+If you wish to follow the clusterctl approach, please refer to the section [Kubernetes Cluster Management with CAPONE](https://github.com/OpenNebula/cluster-api-provider-opennebula/wiki/clmng_ops). To simplify the deployment, the kubeadm chart will be used in this example:
+
 ```bash
-clusterctl generate cluster ${CLUSTER_NAME} --infrastructure=opennebula --config=clusterctl-config.yaml | kubectl apply -f -
+$ helm repo add capone https://opennebula.github.io/cluster-api-provider-opennebula/charts/
+$ helm repo update capone
+$ helm pull capone/capone-kadm
+$ helm upgrade --install "$CLUSTER_NAME" capone/capone-kadm \
+  --set ONE_XMLRPC="$ONE_XMLRPC" \
+  --set ONE_AUTH="$ONE_AUTH" \
+  --set CLUSTER_NAME="$CLUSTER_NAME" \
+  --set PUBLIC_NETWORK_NAME="$PUBLIC_NETWORK_NAME" \
+  --set PRIVATE_NETWORK_NAME="$PRIVATE_NETWORK_NAME" \
+  --set CONTROL_PLANE_MACHINE_COUNT="$CONTROL_PLANE_MACHINE_COUNT" \
+  --set WORKER_MACHINE_COUNT="$WORKER_MACHINE_COUNT"
+```
+Obtain the Workload Cluster kubeconfig:
+```bash
 clusterctl get kubeconfig ${CLUSTER_NAME} > kubeconfig-${CLUSTER_NAME}.yaml
 ```
 
@@ -450,7 +430,6 @@ To see all KinD management clusters:
 
 ```bash
 kind get clusters
-
 ```
 
 To get more details about a specific cluster (e.g., `one`):
@@ -466,22 +445,20 @@ This will provide information about the cluster nodes, including their status, r
 To add another management cluster (e.g., named `mgmt-2`):
 
 1. **Create a KinD configuration file** (`management-cluster.yaml`):
-    
+
     ```yaml
     kind: Cluster
     apiVersion: kind.x-k8s.io/v1alpha4
     nodes:
       - role: control-plane
-    
     ```
-    
+
 2. **Deploy the new KinD cluster**:
-    
+
     ```bash
     kind create cluster --name mgmt-2 --config management-cluster.yaml
-    
     ```
-    
+
 
 ### **Switch `kubectl` Context to Another Management Cluster**
 
@@ -489,7 +466,6 @@ To manage a different KinD management cluster (e.g., `mgmt-2`):
 
 ```bash
 kubectl config use-context kind-mgmt-2
-
 ```
 
 ### **Delete a Management Cluster**
@@ -498,7 +474,6 @@ To remove an existing KinD management cluster (e.g., `mgmt-2`):
 
 ```bash
 kind delete cluster --name mgmt-2
-
 ```
 
 ---
@@ -513,7 +488,6 @@ To list all workload clusters managed by your current KinD Management Cluster:
 
 ```bash
 kubectl get clusters --all-namespaces
-
 ```
 
 ### **Deploy a New Workload Cluster**
@@ -521,36 +495,38 @@ kubectl get clusters --all-namespaces
 To create a new workload cluster (e.g., `new-workload`):
 
 1. **Update the `.env` file** with the new cluster name:
-    
+
     ```bash
     CLUSTER_NAME=new-workload
     # Update other variables if necessary
-    
     ```
-    
+
 2. **Load environment variables**:
-    
+
     ```bash
     set -a
     source .env
     set +a
-    
     ```
-    
+
 3. **Deploy the workload cluster**:
-    
     ```bash
-    clusterctl generate cluster ${CLUSTER_NAME} --infrastructure=opennebula --config=clusterctl-config.yaml | kubectl apply -f -
-    
+    $ helm upgrade --install "$CLUSTER_NAME" capone/capone-kadm \
+      --set ONE_XMLRPC="$ONE_XMLRPC" \
+      --set ONE_AUTH="$ONE_AUTH" \
+      --set CLUSTER_NAME="$CLUSTER_NAME" \
+      --set PUBLIC_NETWORK_NAME="$PUBLIC_NETWORK_NAME" \
+      --set PRIVATE_NETWORK_NAME="$PRIVATE_NETWORK_NAME" \
+      --set CONTROL_PLANE_MACHINE_COUNT="$CONTROL_PLANE_MACHINE_COUNT" \
+      --set WORKER_MACHINE_COUNT="$WORKER_MACHINE_COUNT"
     ```
-    
+
 4. **Retrieve the kubeconfig file**:
-    
+
     ```bash
     clusterctl get kubeconfig ${CLUSTER_NAME} > kubeconfig-${CLUSTER_NAME}.yaml
-    
     ```
-    
+
 
 ### **Deploy the Flannel CNI**
 
@@ -558,7 +534,6 @@ Flannel is required for pod-to-pod communication. Deploy it with:
 
 ```bash
 kubectl --kubeconfig=kubeconfig-${CLUSTER_NAME}.yaml apply -f https://raw.githubusercontent.com/flannel-io/flannel/master/Documentation/kube-flannel.yml
-
 ```
 
 ### **Verify Cluster Node Status**
@@ -567,7 +542,6 @@ Ensure all nodes are up and running:
 
 ```bash
 kubectl --kubeconfig=kubeconfig-${CLUSTER_NAME}.yaml get nodes
-
 ```
 
 ---
@@ -580,14 +554,12 @@ To scale up worker nodes (e.g., set to 3 replicas):
 
 ```bash
 kubectl scale machinedeployment ${CLUSTER_NAME}-md-0 --replicas=3
-
 ```
 
 **Check the updated scaling status:**
 
 ```bash
 kubectl get machines -n ${CLUSTER_NAME}
-
 ```
 
 ### **Scale Control Plane Nodes**
@@ -596,14 +568,12 @@ To increase control plane nodes (e.g., set to 3 replicas):
 
 ```bash
 kubectl scale kubeadmcontrolplane ${CLUSTER_NAME} --replicas=3
-
 ```
 
 **Check the updated scaling status:**
 
 ```bash
 kubectl get machines -n ${CLUSTER_NAME}
-
 ```
 
 ---
@@ -614,14 +584,12 @@ To completely remove a workload cluster (e.g., `new-workload`):
 
 ```bash
 kubectl delete cluster ${CLUSTER_NAME}
-
 ```
 
 **Verify that the cluster is deleted:**
 
 ```bash
 kubectl get clusters --all-namespaces
-
 ```
 
 ---

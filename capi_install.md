@@ -3,7 +3,7 @@
 This section outlines the key requirements for deploying CAPONE. Please ensure the following prerequisites are met:
 
 - OpenNebula version: >= 6.10
-- [OneGate](https://docs.opennebula.io/6.10/management_and_operations/multivm_service_management/onegate_usage.html) enabled
+- [OneGate](https://docs.opennebula.io/7.0/product/virtual_machines_operation/multi-vm_workflows/onegate_usage/) enabled
 - Docker installed and enabled
 - Recommended Memory per VM:
     * VNF: 512 MB
@@ -14,29 +14,15 @@ This section outlines the key requirements for deploying CAPONE. Please ensure t
 
 # Installation
 
-This section explains the necessary configurations required before starting the deployment process, you just need to prepare two things:
-- base appliances
-- a public and a private network.
-
-### Appliances
-
-CAPONE uses two appliances during its deployment process. Both are available at the [community marketplace](https://github.com/OpenNebula/marketplace-community/wiki/marketplace_start).
-
-* CAPONE K8s node: Image and template for K8s nodes
-* CAPONE VNF: Provide several Virtual Network Functions required by the project
-
-To export the appliances, use the following commands:
-```bash
-onemarketapp export "CAPONE VNF" capone131-vr -d 1
-onemarketapp export "CAPONE K8s node" capone131 -d 1
-```
+This section explains the necessary configurations required before starting the deployment process, you just need to prepare:
+- a public and a private network:
 
 ### Networking
 Deployment requires two virtual networks that will be referred as: ``public`` and ``private``.
 
 * ``public`` This network should provide Internet access to the VMs and to the services deployed in the k8s cluster. This network requires two address ranges (AR) to be configured.
-  - IPv4: This range will include the set of public IPs, such as the `CONTROL_PLANE_HOST` address. 
-  - ETHER: This is an ETHER-type address range used by LoadBalancer routers to use multiple floating IPs. Ensure that a single **MAC ETHER AR** is configured at index 1 within your public VNET.  
+  - IPv4: This range will include the set of public IPs, such as the `CONTROL_PLANE_HOST` address.
+  - ETHER: This is an ETHER-type address range used by LoadBalancer routers to use multiple floating IPs. Ensure that a single **MAC ETHER AR** is configured at index 1 within your public VNET.
 
 * ``private`` This network should provide complete isolation from the public internet and is used for internal communication between the nodes of the k8s cluster.
 

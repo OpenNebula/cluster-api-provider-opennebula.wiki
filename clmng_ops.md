@@ -8,7 +8,7 @@ This guide provides detailed instructions for managing Kubernetes clusters using
  - Deleting workload clusters.
 
 ### Prerequisites
-It is assumed that the management cluster is already deployed, with the necessary appliances downloaded and networking configured. If you need to set up your local environment from scratch, please refer to the [Installation and Requirements](https://github.com/OpenNebula/cluster-api-provider-opennebula/wiki/capi_install) section for detailed instructions.
+It is assumed that the management cluster is already deployed and the networking configured. If you need to set up your local environment from scratch, please refer to the [Installation and Requirements](https://github.com/OpenNebula/cluster-api-provider-opennebula/wiki/capi_install) section for detailed instructions.
 
 
 ### Management Cluster Deployment Methods
@@ -33,7 +33,7 @@ This command will create the management cluster and provide you with access to i
 To initialize the management cluster, run the following command:
 
 ```shell
-$ clusterctl init --config=clusterctl-config.yaml --infrastructure=opennebula:v0.1.0
+$ clusterctl init --config=clusterctl-config.yaml --infrastructure=opennebula:v0.1.7
 ```
 
 The system will proceed with the installation process:
@@ -41,10 +41,10 @@ The system will proceed with the installation process:
 Fetching providers
 Installing cert-manager version="v1.16.1"
 Waiting for cert-manager to be available...
-Installing provider="cluster-api" version="v1.9.4" targetNamespace="capi-system"
-Installing provider="bootstrap-kubeadm" version="v1.9.4" targetNamespace="capi-kubeadm-bootstrap-system"
-Installing provider="control-plane-kubeadm" version="v1.9.4" targetNamespace="capi-kubeadm-control-plane-system"
-Installing provider="infrastructure-opennebula" version="v0.1.0" targetNamespace="capone-system"
+Installing provider="cluster-api" version="v1.10.6" targetNamespace="capi-system"
+Installing provider="bootstrap-kubeadm" version="v1.10.6" targetNamespace="capi-kubeadm-bootstrap-system"
+Installing provider="control-plane-kubeadm" version="v1.10.6" targetNamespace="capi-kubeadm-control-plane-system"
+Installing provider="infrastructure-opennebula" version="v0.1.7" targetNamespace="capone-system"
 
 Your management cluster has been initialized successfully!
 
@@ -69,11 +69,128 @@ export ONE_AUTH=oneadmin:<password>
 export CONTROL_PLANE_HOST=
 export CONTROL_PLANE_MACHINE_COUNT=1
 export WORKER_MACHINE_COUNT=2
-export MACHINE_TEMPLATE_NAME=capone131
-export ROUTER_TEMPLATE_NAME=capone131-vr
+export MASTER_TEMPLATE_NAME=capone131-master
+export ROUTER_TEMPLATE_NAME=capone131-router
+export WORKER_TEMPLATE_NAME=capone131-worker
 export PUBLIC_NETWORK_NAME=public
 export PRIVATE_NETWORK_NAME=private
 ```
+
+### Define the Cluster Images and Templates
+
+Create a JSON definition (cluster.json) that includes the images and templates for your cluster:
+
+```json
+{
+  "clusterImages": [
+    {
+      "imageName": "router",
+      "devPrefix": "vd",
+      "path": "https://d24fmfybwxpuhu.cloudfront.net/service_VRouter-6.10.0-3-20250424.qcow2"
+    },
+    {
+      "imageName": "node",
+      "devPrefix": "vd",
+      "path": "https://d24fmfybwxpuhu.cloudfront.net/capone-6.10.0-3-20250205.qcow2"
+    }
+  ],
+  "clusterTemplates": [
+    {
+      "templateName": "$ROUTER_TEMPLATE_NAME",
+      "templateContent": [
+        "CONTEXT = [",
+        "NETWORK = YES,",
+        "ONEAPP_VNF_DNS_ENABLED = YES,",
+        "ONEAPP_VNF_DNS_NAMESERVERS = \"1.1.1.1,8.8.8.8\",",
+        "ONEAPP_VNF_DNS_USE_ROOTSERVERS = NO,",
+        "ONEAPP_VNF_NAT4_ENABLED = YES,",
+        "ONEAPP_VNF_NAT4_INTERFACES_OUT = eth0,",
+        "ONEAPP_VNF_ROUTER4_ENABLED = YES,",
+        "SSH_PUBLIC_KEY = \"$USER[SSH_PUBLIC_KEY]\",",
+        "TOKEN = YES]",
+        "CPU = 1",
+        "DISK = [IMAGE = router]",
+        "GRAPHICS = [LISTEN = 0.0.0.0, TYPE = vnc]",
+        "LXD_SECURITY_PRIVILEGED = true",
+        "MEMORY = 512",
+        "NIC_DEFAULT = [MODEL = virtio]",
+        "OS = [ARCH = x86_64, FIRMWARE_SECURE = YES]",
+        "VROUTER = YES"
+      ]
+    },
+    {
+      "templateName": "$MASTER_TEMPLATE_NAME",
+      "templateContent": [
+        "CONTEXT = [",
+        "BACKEND = YES,",
+        "NETWORK = YES,",
+        "GROW_FS = /,",
+        "SET_HOSTNAME = $NAME,",
+        "SSH_PUBLIC_KEY = \"$USER[SSH_PUBLIC_KEY]\",",
+        "TOKEN = YES ]",
+        "CPU = 1",
+        "DISK = [IMAGE = node, SIZE = 16384]",
+        "GRAPHICS = [LISTEN = 0.0.0.0, TYPE = vnc]",
+        "HYPERVISOR = kvm",
+        "LXD_SECURITY_PRIVILEGED = true",
+        "MEMORY = 3072",
+        "OS = [ARCH = x86_64, FIRMWARE_SECURE = YES]",
+        "SCHED_REQUIREMENTS = \"HYPERVISOR=kvm\"",
+        "VCPU = 2"
+      ]
+    },
+    {
+      "templateName": "$WORKER_TEMPLATE_NAME",
+      "templateContent": [
+        "CONTEXT = [",
+        "BACKEND = YES,",
+        "NETWORK = YES,",
+        "GROW_FS = /,",
+        "SET_HOSTNAME = $NAME,",
+        "SSH_PUBLIC_KEY = \"$USER[SSH_PUBLIC_KEY]\",",
+        "TOKEN = YES ]",
+        "CPU = 1",
+        "DISK = [IMAGE = node, SIZE = 16384]",
+        "GRAPHICS = [LISTEN = 0.0.0.0, TYPE = vnc]",
+        "HYPERVISOR = kvm",
+        "LXD_SECURITY_PRIVILEGED = true",
+        "MEMORY = 3072",
+        "OS = [ARCH = x86_64, FIRMWARE_SECURE = YES]",
+        "SCHED_REQUIREMENTS = \"HYPERVISOR=kvm\"",
+        "VCPU = 2"
+      ]
+    }
+  ]
+}
+```
+
+### Export Templates and Images as Environment Variables
+
+Process the JSON with envsubst and jq to make it consumable by the controller:
+
+```bash
+export CLUSTER_TEMPLATES=$(
+  envsubst '$ROUTER_TEMPLATE_NAME $MASTER_TEMPLATE_NAME $WORKER_TEMPLATE_NAME' < cluster.json | \
+  jq -c '
+    .clusterTemplates
+    | map({
+        templateName: .templateName,
+        templateContent: (.templateContent | join("\n"))
+      })
+  '
+)
+
+export CLUSTER_IMAGES=$(
+  jq -c '
+    .clusterImages
+    | map({
+        imageName: .imageName,
+        imageContent: "PATH = \"\(.path)\"\nDEV_PREFIX = \"\(.devPrefix)\""
+      })
+  ' cluster.json
+)
+```
+
 ### Generate and Apply the Cluster Configuration
 Next, generate the cluster configuration and apply it using kubectl:
 
@@ -94,7 +211,7 @@ clusterctl get kubeconfig one > kubeconfig.yaml
 Optionally, you may choose to add a Container Network Interface (CNI) to your workload cluster. For example, to deploy Flannel:
 
 ```shell
-kubectl --kubeconfig <(clusterctl get kubeconfig one) apply -f test/e2e/data/cni/kube-flannel.yml
+kubectl --kubeconfig <(clusterctl get kubeconfig one) apply -f test/e2e/kubeadm/data/cni/kube-flannel.yml
 ```
 
 ### Verify the Cluster Nodes
