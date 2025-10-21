@@ -32,6 +32,8 @@ You can deploy the test management cluster watched by Tilt following the instruc
 
    enable_providers:
    - opennebula-infrastructure
+   - kubeadm-bootstrap
+   - kubeadm-control-plane
 
    extra_args:
      core:
