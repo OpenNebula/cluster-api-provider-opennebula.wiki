@@ -86,7 +86,7 @@ You can deploy the test management cluster watched by Tilt following the instruc
 ## Debugging the CAPONE provider
 
 Now, we can start debugging the provider. For doing so, before deploying the workload cluster, we can attach to the containers running in the management cluster in the port specified in the `tilt-settings.yaml` file (this is the port where delve is listening). For instance, if we are using VSCode, we can set the following launch configuration with a`launch.json` file:
-    ```
+
     {
         "version": "0.2.0",
         "configurations": [
@@ -101,7 +101,6 @@ Now, we can start debugging the provider. For doing so, before deploying the wor
             }
         ]
     }
-    ```
 
 Remember to set any breakpoint you need in the code. Now, we are ready for deploying the workload and start debugging. For deploying the workload, we can execute the `one-apply` [makefile recipe](https://github.com/OpenNebula/cluster-api-provider-opennebula/blob/master/Makefile#L182-L183) **in the CAPONE repository** (this will generate the workload kubernetes manifests with kustomize and deploy them to the current kubernetes context cluster). Remember to properly set the `.env` file parameters before:
    ```
