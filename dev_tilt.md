@@ -49,6 +49,7 @@ You can deploy the test management cluster watched by Tilt following the instruc
 
    - The `default_registry` is automatically deployed in the management cluster when executing tilt and kind through the cluster api Makefile, so it should not be changed.
    - The `provider_repos` should point to your local `cluster-api-provider-opennebula` repository.
+   - The `enable_providers` section defines which cluster api provider controllers are deployed into the management cluster. 
    - The `kustomize_substitutions` should contain the same info that you load from the `.env` file used in CAPONE for deploying the management cluster (remember to fix the `ONE_XMLRPC` and the `ONE_AUTH` values of this section).
    - We also increase the verbosity level for CAPONE infrastructure provider using the `extra_args` fields.
 
