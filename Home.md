@@ -16,6 +16,11 @@
   * [Development environment](dev_env)
   * [Developing with tilt](dev_tilt)
   * [Other Resources](dev_other)
+* OneKS Monitor
+  * [Overview](oneks_monitor_intro)
+  * [Installation and Configuration](oneks_monitor_install)
+  * [Resource Observations](oneks_monitor_observations)
+  * [Troubleshooting](oneks_monitor_troubleshooting)
 * References
   * [OpenNebula Configuration](ref_one)
   * [Custom Resource Definitions](ref_cdr)
